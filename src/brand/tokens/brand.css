@@ -1,0 +1,95 @@
+/**
+ * Agora brand tokens: colors, type stack, radii, motion.
+ * The type stack falls back to Instrument Sans when Jokker is not installed.
+ */
+
+:root {
+  /* Primary palette */
+  --agora-black: #000000;
+  --agora-off-black: #0f0f0f;
+  --agora-gray: #b3b3b3;
+  --agora-off-white: #fcf9f8;
+  --agora-blue: #00c2ff;
+  --agora-blue-dark: #075c9a;
+  --agora-cyan: #a0faff;
+  --agora-purple: #c46ffb;
+  --agora-purple-dark: #9443c7;
+
+  /* UI neutrals (dark → light) */
+  --agora-neutral-0: #000000;
+  --agora-neutral-50: #0f0f0f;
+  --agora-neutral-100: #171717;
+  --agora-neutral-200: #2c2c2c;
+  --agora-neutral-300: #484848;
+  --agora-neutral-400: #626262;
+  --agora-neutral-500: #b3b3b3;
+  --agora-neutral-600: #d6d6d6;
+  --agora-neutral-700: #e7e6e6;
+  --agora-neutral-800: #f1f0f0;
+  --agora-neutral-900: #fcf9f8;
+
+  /* Alerts */
+  --agora-success: #42b03d;
+  --agora-warning: #dca311;
+  --agora-danger: #de344a;
+
+  /* Semantic (dark-first demos) */
+  --agora-bg: var(--agora-black);
+  --agora-bg-elevated: var(--agora-neutral-50);
+  --agora-bg-muted: var(--agora-neutral-100);
+  --agora-border: var(--agora-neutral-200);
+  --agora-text: var(--agora-off-white);
+  --agora-text-muted: var(--agora-neutral-500);
+  --agora-accent: var(--agora-blue);
+  --agora-accent-secondary: var(--agora-purple);
+  --agora-focus: var(--agora-cyan);
+
+  /* Type */
+  --agora-font-brand: "Jokker", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --agora-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --agora-tracking: -0.01em; /* -1% */
+  --agora-leading-headline: 1;
+  --agora-leading-body: 1.4;
+
+  /* Radii / motion (demo defaults) */
+  --agora-radius-sm: 8px;
+  --agora-radius-md: 12px;
+  --agora-radius-lg: 16px;
+  --agora-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Light surface override when a demo section needs it */
+[data-agora-theme="light"] {
+  --agora-bg: var(--agora-off-white);
+  --agora-bg-elevated: #ffffff;
+  --agora-bg-muted: var(--agora-neutral-800);
+  --agora-border: var(--agora-neutral-600);
+  --agora-text: var(--agora-black);
+  --agora-text-muted: var(--agora-neutral-400);
+}
+
+.agora-font-brand {
+  font-family: var(--agora-font-brand);
+  letter-spacing: var(--agora-tracking);
+}
+
+.agora-headline {
+  font-family: var(--agora-font-brand);
+  font-weight: 600;
+  line-height: var(--agora-leading-headline);
+  letter-spacing: var(--agora-tracking);
+}
+
+.agora-subhead {
+  font-family: var(--agora-font-brand);
+  font-weight: 500;
+  line-height: var(--agora-leading-body);
+  letter-spacing: var(--agora-tracking);
+}
+
+.agora-body {
+  font-family: var(--agora-font-brand);
+  font-weight: 400;
+  line-height: var(--agora-leading-body);
+  letter-spacing: var(--agora-tracking);
+}

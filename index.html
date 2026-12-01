@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <title>Live bid</title>
+    <link rel="icon" href="/favicon.png" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap"
+    />
+  </head>
+  <body>
+    <div class="atmosphere" aria-hidden="true"></div>
+
+    <main id="lobby" class="lobby">
+      <div class="lobby-copy">
+        <img class="wordmark" src="/wordmark-white.svg" alt="agora" />
+        <h1 class="agora-headline">Live bid</h1>
+        <p class="lede">Run an auction on camera. Everyone in the room sees the same price and the same clock.</p>
+        <ul class="facts">
+          <li><span>01</span>The host opens a lot with a starting bid and a timer.</li>
+          <li><span>02</span>Bidders raise. A late bid adds time.</li>
+          <li><span>03</span>When the clock runs out, the top bid wins.</li>
+        </ul>
+      </div>
+
+      <form id="join-form" class="join-card" novalidate>
+        <fieldset class="roles">
+          <legend class="label">Join as</legend>
+          <div class="roles-grid">
+            <label class="role-card">
+              <input type="radio" name="role" value="bidder" checked />
+              <span class="role-body">
+                <span class="role-title">Bidder</span>
+                <span class="role-copy">Watch and place bids.</span>
+              </span>
+            </label>
+            <label class="role-card">
+              <input type="radio" name="role" value="auctioneer" />
+              <span class="role-body">
+                <span class="role-title">Host</span>
+                <span class="role-copy">Go on camera and run lots.</span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <label class="field">
+          <span class="label">Your name</span>
+          <input id="display-name" name="displayName" autocomplete="nickname" required maxlength="32" placeholder="Alex" />
+        </label>
+        <label class="field">
+          <span class="label">Room</span>
+          <input id="channel" name="channel" required maxlength="64" value="BiddingRootChannel" spellcheck="false" autocapitalize="off" />
+        </label>
+        <p class="hint">Use the same room as your friends, each with a different name.</p>
+        <p id="lobby-error" class="banner banner-danger" role="alert" hidden></p>
+        <button id="enter" class="primary big" type="submit">Enter as bidder</button>
+      </form>
+    </main>
+
+    <section id="room" class="room" hidden>
+      <header class="topbar">
+        <img class="wordmark wordmark-sm" src="/wordmark-white.svg" alt="agora" />
+        <span class="divider" aria-hidden="true"></span>
+        <div class="room-title">
+          <span class="on-air"><span class="on-air-dot" aria-hidden="true"></span>On air</span>
+          <strong id="channel-label"></strong>
+        </div>
+        <span class="viewers" aria-label="People in the room">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 19v-1a4 4 0 00-4-4H6a4 4 0 00-4 4v1M9 10a3 3 0 100-6 3 3 0 000 6zM22 19v-1a4 4 0 00-3-3.9M16 4.1a3 3 0 010 5.8" /></svg>
+          <span id="online-count">1</span>
+        </span>
+        <button id="leave" class="ghost" type="button">Leave</button>
+      </header>
+
+      <div class="layout">
+        <div class="main-col">
+          <div class="stage-frame">
+            <div id="stage" class="stage"></div>
+            <div id="stage-empty" class="stage-empty">
+              <span class="stage-empty-dot" aria-hidden="true"></span>
+              <p id="stage-empty-text">Waiting for the host to go on camera</p>
+            </div>
+            <div class="stage-shade" aria-hidden="true"></div>
+            <div class="host-chip">
+              <span id="seller-avatar" class="avatar" aria-hidden="true">?</span>
+              <span class="host-text">
+                <span class="host-role">Host</span>
+                <strong id="seller-name">Waiting</strong>
+              </span>
+            </div>
+            <div id="rail" class="media-controls" hidden>
+              <button id="mic" class="media-btn" type="button" aria-pressed="true" aria-label="Microphone">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3" /></svg>
+              </button>
+              <button id="camera" class="media-btn" type="button" aria-pressed="true" aria-label="Camera">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h12v10H3zM15 10l6-3v10l-6-3" /></svg>
+              </button>
+            </div>
+            <button id="unmute" class="unmute" type="button" hidden>Tap to hear the host</button>
+          </div>
+
+          <section id="card" class="lot" data-state="idle" aria-labelledby="lot-name">
+            <div class="lot-main">
+              <div class="lot-info">
+                <p id="lot-label" class="eyebrow">Up next</p>
+                <h2 id="lot-name" tabindex="-1">No lot yet</h2>
+                <p id="seller-note" class="note" hidden></p>
+              </div>
+
+              <div id="price-row" class="price-block" hidden>
+                <span class="label">Current bid</span>
+                <p id="price" class="price">$0</p>
+                <p id="leader" class="leader"></p>
+              </div>
+
+              <div id="timer" class="timer" hidden>
+                <div class="ring" id="progress"><span id="progress-bar" hidden></span></div>
+                <span id="timer-text" class="timer-text">0:00</span>
+                <span class="timer-label">left</span>
+              </div>
+
+              <div id="sold" class="result" hidden>
+                <span id="sold-stamp" class="result-stamp">Sold</span>
+                <p id="sold-text"></p>
+              </div>
+            </div>
+
+            <div id="buyer-actions" class="bid-bar" hidden>
+              <button id="bid" class="primary bid-btn" type="button">Bid</button>
+              <button id="custom-toggle" class="ghost" type="button" aria-expanded="false" aria-controls="custom-form">Other amount</button>
+            </div>
+            <form id="custom-form" class="inline-form" hidden>
+              <label class="field grow">
+                <span id="custom-hint" class="label">Your bid</span>
+                <span class="money-input">
+                  <span aria-hidden="true">$</span>
+                  <input id="custom-bid" inputmode="numeric" pattern="[0-9]*" autocomplete="off" />
+                </span>
+              </label>
+              <button class="primary" type="submit">Place bid</button>
+            </form>
+
+            <div id="seller-tools" class="host-tools" hidden>
+              <button id="end-now" class="ghost" type="button">Sell now</button>
+              <button id="remove-lot" class="ghost danger" type="button">Remove lot</button>
+            </div>
+
+            <form id="lot-form" class="lot-form" hidden>
+              <label class="field grow">
+                <span class="label">Lot</span>
+                <input id="lot-input" maxlength="80" placeholder="Vintage camera" required />
+              </label>
+              <label class="field price-field">
+                <span class="label">Starting bid</span>
+                <span class="money-input">
+                  <span aria-hidden="true">$</span>
+                  <input id="opening-price" inputmode="numeric" pattern="[0-9]*" value="1" required />
+                </span>
+              </label>
+              <fieldset class="field">
+                <legend class="label">Timer</legend>
+                <div class="segmented">
+                  <label><input type="radio" name="duration" value="15" /><span>15s</span></label>
+                  <label><input type="radio" name="duration" value="30" checked /><span>30s</span></label>
+                  <label><input type="radio" name="duration" value="60" /><span>60s</span></label>
+                </div>
+              </fieldset>
+              <button id="start-lot" class="primary" type="submit">Open lot</button>
+            </form>
+          </section>
+        </div>
+
+        <aside class="side-col">
+          <section class="panel activity" aria-label="Activity">
+            <header class="panel-head">
+              <h3>Activity</h3>
+            </header>
+            <ol id="feed" class="feed" aria-live="polite"></ol>
+            <form id="chat-form" class="chat-form">
+              <input id="chat-input" maxlength="200" placeholder="Message the room" autocomplete="off" aria-label="Chat message" />
+              <button class="chat-send" type="submit" aria-label="Send">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+              </button>
+            </form>
+          </section>
+
+          <section class="panel results" aria-label="Results">
+            <header class="panel-head">
+              <h3>Results</h3>
+              <button id="clear-sold" class="text-btn" type="button" hidden>Clear</button>
+            </header>
+            <ol id="sold-list" class="sold-list"></ol>
+            <p id="sold-empty" class="empty">No lots closed yet.</p>
+          </section>
+        </aside>
+      </div>
+
+      <p id="toast" class="toast" role="alert" hidden></p>
+    </section>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
