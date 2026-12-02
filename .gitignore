@@ -2,8 +2,8 @@ node_modules
 dist
 .DS_Store
 *.local
-.env
-.env.*
+.env*
 !.env.example
 .agora/
+.vercel
 src/brand/fonts/

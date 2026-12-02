@@ -62,6 +62,19 @@ cloudflared tunnel --url http://127.0.0.1:5173
 
 `vite.config.js` allows `*.trycloudflare.com` hosts. Anyone with the tunnel link can load the page and get tokens until you stop the tunnel. Audio and video still go through Agora, not through the tunnel.
 
+## Deploy to Vercel
+
+The static page builds with Vite, and `api/config.js` and `api/token.js` run as Vercel Functions using the same handlers as the dev server.
+
+```bash
+vercel link
+vercel env add AGORA_APP_ID production --sensitive
+vercel env add AGORA_APP_CERTIFICATE production --sensitive
+vercel deploy --prod
+```
+
+Repeat the `env add` lines for `preview` if you use preview deployments. `.vercelignore` keeps local `.env` files and the optional Jokker fonts out of the upload. The token endpoint is public, so anyone with the URL can join rooms on your App ID.
+
 ## Auction rules
 
 - The host names the lot, sets a starting bid, and picks a 15, 30, or 60 second timer.
@@ -114,6 +127,8 @@ src/auction.js        auction rules and metadata parsing
 src/rtmSession.js     Signaling: login, storage, chat, presence
 src/rtcSession.js     RTC: host publish, bidder subscribe
 src/issueTokens.js    RTC and Signaling token builder
+server/handlers.js    /api/token and /api/config logic shared by dev and Vercel
+api/                  Vercel Functions
 vite.config.js        dev server with /api/token and /api/config
 ```
 

@@ -1,64 +1,44 @@
 import { defineConfig, loadEnv } from "vite";
-import { issueTokens } from "./src/issueTokens.js";
+import { MAX_BODY_BYTES, configResponse, tokenResponse } from "./server/handlers.js";
 
-function readJson(req) {
+function readBody(req) {
   return new Promise((resolve, reject) => {
     let size = 0;
     const chunks = [];
     req.on("data", (chunk) => {
       size += chunk.length;
-      if (size > 4096) {
-        reject(Object.assign(new Error("body"), { code: "body" }));
+      if (size > MAX_BODY_BYTES) {
+        resolve("x".repeat(MAX_BODY_BYTES + 1));
         req.destroy();
         return;
       }
       chunks.push(chunk);
     });
-    req.on("end", () => {
-      try {
-        const text = Buffer.concat(chunks).toString("utf8");
-        resolve(text ? JSON.parse(text) : {});
-      } catch {
-        reject(Object.assign(new Error("json"), { code: "json" }));
-      }
-    });
+    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
     req.on("error", reject);
   });
 }
 
-function send(res, status, body) {
+function send(res, { status, body }) {
   res.statusCode = status;
   res.setHeader("content-type", "application/json");
+  res.setHeader("cache-control", "no-store");
   res.end(JSON.stringify(body));
 }
 
+/** Same routes as the Vercel Functions in api/, for `npm run dev` and `npm run preview`. */
 function tokenApi(env) {
   return async (req, res, next) => {
     const path = req.url?.split("?")[0];
     if (path === "/api/config" && req.method === "GET") {
-      send(res, 200, { appId: env.AGORA_APP_ID || null, now: Date.now() });
+      send(res, configResponse(env));
       return;
     }
-    if (path !== "/api/token" || req.method !== "POST") {
-      next();
+    if (path === "/api/token" && req.method === "POST") {
+      send(res, tokenResponse(env, await readBody(req)));
       return;
     }
-
-    try {
-      const body = await readJson(req);
-      const issued = issueTokens({
-        appId: env.AGORA_APP_ID,
-        appCertificate: env.AGORA_APP_CERTIFICATE,
-        channel: body.channel,
-        userId: body.userId,
-        role: body.role,
-        uid: body.uid,
-      });
-      send(res, 200, issued);
-    } catch (error) {
-      const status = error.code === "config" ? 500 : 400;
-      send(res, status, { error: error.code || "token" });
-    }
+    next();
   };
 }
 

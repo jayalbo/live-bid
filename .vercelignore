@@ -1,0 +1,6 @@
+.env*
+!.env.example
+.agora/
+src/brand/fonts/
+dist
+node_modules
