@@ -5,9 +5,15 @@ Live video auctions on [Agora](https://www.agora.io). A host goes on camera and 
 - **Video:** Agora RTC Web SDK in `live` mode. The host publishes camera and microphone. Bidders join as audience.
 - **Bids, lots, and the countdown:** Agora Signaling (RTM 2.x) channel metadata, written with compare-and-set so two bids at the same moment cannot both win.
 - **Chat:** Signaling channel messages.
-- **Tokens:** a small token endpoint built into the Vite dev server. The App Certificate stays on the server.
+- **Tokens:** a small token endpoint, run by the Vite dev server locally and by Vercel Functions when deployed. The App Certificate stays on the server.
 
 The storage layout follows the [RTM 2.x bidding sample](https://github.com/Bac1314/APIExample_AgoraRTM2x/tree/main/APIExample_RTM2x/Examples/Advanced/Bidding).
+
+## Serverless by design
+
+Live bid runs without an auction backend. Each browser enforces the rules and writes bids straight to Signaling channel metadata, and the compare-and-set check on `majorRevision` keeps concurrent bids consistent. The only server code issues tokens. That keeps the app small and quick to deploy, which suits a proof of concept.
+
+A production auction would add a backend that owns the auction state. Bids would go to that service, which checks identity and bid rules, closes lots on its own clock, and records results for payments and auditing. Signaling would still push updates to every viewer in real time, so the live experience stays the same.
 
 ## Requirements
 
@@ -84,7 +90,7 @@ Repeat the `env add` lines for `preview` if you use preview deployments. `.verce
 - At zero the lot goes to the top bidder. With no bids it closes unsold.
 - The host can sell early, remove a lot, or clear a lot left over from an earlier session.
 
-These rules are enforced in each browser and by the compare-and-set write. There is no authoritative auction server, so treat this as a demo, not a payments system.
+These rules are enforced in each browser and by the compare-and-set write. See [Serverless by design](#serverless-by-design) for what a production setup would add.
 
 ## How it works
 
